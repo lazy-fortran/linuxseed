@@ -1,0 +1,97 @@
+! Builds the compiler of GCC 4.0.4 from its sources. Each line is a step:
+!   set NAME WORDS...              $NAME stands for the words from here on
+!   files PREFIX...                the files that the following steps get, by the beginning of their names
+!   compile PROGRAM WORDS...       PROGRAM by the C mode of ffc, the words are its commands
+!   run FILE PROGRAM WORDS...      a program, FILE gets its standard output, or - for none. Files that it writes stay
+
+set library -N -I library/include library/start.c library/files.c library/memory.c library/text.c library/numbers.c library/math.c
+set iberty -N -D HAVE_CONFIG_H -D alloca=C_alloca -I host -I include -I libiberty -I library/include
+set gen -I own -I gen -I gcc -I include -I libcpp/include -I library/include -D IN_GCC -D HAVE_CONFIG_H -D GENERATOR_FILE
+set helpers $iberty libiberty/alloca.c libiberty/concat.c libiberty/hashtab.c libiberty/obstack.c libiberty/xmalloc.c libiberty/xexit.c libiberty/xstrdup.c libiberty/safe-ctype.c libiberty/getpwd.c libiberty/xstrerror.c libiberty/fopen_unlocked.c libiberty/lbasename.c libiberty/vasprintf.c libiberty/xmemdup.c libiberty/asprintf.c libiberty/getruntime.c
+files own/ host/ gen/ gcc/ include/ libcpp/include/ libiberty/ library/
+
+compile gencheck $gen gcc/gencheck.c $helpers $library
+run gen/tree-check.h gencheck
+compile gcov-iov $gen gcc/gcov-iov.c $library
+run gen/gcov-iov.h gcov-iov
+compile gengenrtl $gen gcc/gengenrtl.c gcc/errors.c $helpers $library
+run gen/genrtl.h gengenrtl -h
+run gen/genrtl.c gengenrtl
+compile genmodes $gen gcc/genmodes.c gcc/errors.c $helpers $library
+run gen/insn-modes.h genmodes -h
+run gen/min-insn-modes.c genmodes -m
+run gen/insn-modes.c genmodes
+
+! Reads the marks GTY in the sources and writes gt-*.h and gtype-*
+compile gengtype $gen gcc/gengtype.c gcc/gengtype-lex.c gcc/gengtype-yacc.c gcc/errors.c $helpers $library
+run - gengtype
+move gt- gen/gt-
+move gtype- gen/gtype-
+
+! These read the description of the processor
+set md gcc/config/i386/i386.md
+set early gcc/rtl.c gcc/read-rtl.c gcc/ggc-none.c gen/min-insn-modes.c gcc/errors.c gcc/gensupport.c gcc/dummy-conditions.c
+set late gcc/rtl.c gcc/read-rtl.c gcc/ggc-none.c gen/min-insn-modes.c gcc/errors.c gcc/gensupport.c gcc/print-rtl.c gen/insn-conditions.c
+compile genconstants $gen gcc/genconstants.c $early $helpers $library
+run gen/insn-constants.h genconstants $md
+compile genconditions $gen gcc/genconditions.c $early $helpers $library
+run gen/insn-conditions.c genconditions $md
+compile genpreds $gen gcc/genpreds.c $early gcc/print-rtl.c $helpers $library
+run gen/tm-preds.h genpreds -h $md
+run gen/insn-preds.c genpreds $md
+compile genflags $gen gcc/genflags.c $late $helpers $library
+run gen/insn-flags.h genflags $md
+compile genconfig $gen gcc/genconfig.c $late $helpers $library
+run gen/insn-config.h genconfig $md
+compile gencodes $gen gcc/gencodes.c $late $helpers $library
+run gen/insn-codes.h gencodes $md
+compile genattr $gen gcc/genattr.c $late $helpers $library
+run gen/insn-attr.h genattr $md
+compile genemit $gen gcc/genemit.c $late $helpers $library
+run gen/insn-emit.c genemit $md
+compile genopinit $gen gcc/genopinit.c $late $helpers $library
+run gen/insn-opinit.c genopinit $md
+compile genoutput $gen gcc/genoutput.c $late $helpers $library
+run gen/insn-output.c genoutput $md
+compile genpeep $gen gcc/genpeep.c $late $helpers $library
+run gen/insn-peep.c genpeep $md
+compile genrecog $gen gcc/genrecog.c $late $helpers $library
+run gen/insn-recog.c genrecog $md
+compile genextract $gen gcc/genextract.c $late $helpers $library
+run gen/insn-extract.c genextract $md
+compile genattrtab $gen gcc/genattrtab.c gcc/genautomata.c $late gcc/varray.c $helpers $library
+run gen/insn-attrtab.c genattrtab $md
+
+set cc1_flags -I own -I gen -I gcc -I include -I libcpp/include -I library/include -D IN_GCC -D HAVE_CONFIG_H -D DEFAULT_TARGET_MACHINE="x86_64-unknown-linux-gnu" -D DEFAULT_TARGET_VERSION="4.0.4" -D TARGET_NAME="x86_64-unknown-linux-gnu" -D LOCALEDIR="/usr/share/locale" -D PREFIX="/usr" -D HOST_MACHINE="x86_64-unknown-linux-gnu" -D TARGET_MACHINE="x86_64-unknown-linux-gnu" -D GCC_INCLUDE_DIR="/usr/lib/gcc/include" -D LOCAL_INCLUDE_DIR="/usr/local/include" -D CROSS_INCLUDE_DIR="/usr/x/sys-include" -D TOOL_INCLUDE_DIR="/usr/x/include" -D GPLUSPLUS_INCLUDE_DIR="/usr/c++" -D GPLUSPLUS_TOOL_INCLUDE_DIR="/usr/c++/x" -D GPLUSPLUS_BACKWARD_INCLUDE_DIR="/usr/c++/backward"
+set cc1_0 gcc/c-parse.c gcc/c-lang.c gcc/stub-objc.c gcc/attribs.c gcc/c-errors.c gcc/c-lex.c gcc/c-pragma.c gcc/c-decl.c
+set cc1_1 gcc/c-typeck.c gcc/c-convert.c gcc/c-aux-info.c gcc/c-common.c gcc/c-opts.c gcc/c-format.c gcc/c-semantics.c gcc/c-incpath.c
+set cc1_2 gcc/cppdefault.c gcc/c-ppoutput.c gcc/c-cppbuiltin.c gcc/prefix.c gcc/c-objc-common.c gcc/c-dump.c gcc/c-pch.c gcc/c-gimplify.c
+set cc1_3 gcc/tree-mudflap.c gcc/c-pretty-print.c gcc/main.c gcc/tree-chrec.c gcc/tree-scalar-evolution.c gcc/tree-data-ref.c gcc/tree-cfg.c gcc/tree-dfa.c
+set cc1_4 gcc/tree-eh.c gcc/tree-ssa.c gcc/tree-optimize.c gcc/tree-gimple.c gcc/gimplify.c gcc/tree-pretty-print.c gcc/tree-into-ssa.c gcc/tree-outof-ssa.c
+set cc1_5 gcc/tree-ssa-ccp.c gcc/tree-vn.c gcc/tree-ssa-dce.c gcc/tree-ssa-copy.c gcc/tree-nrv.c gcc/tree-ssa-copyrename.c gcc/tree-ssa-pre.c gcc/tree-ssa-live.c
+set cc1_6 gcc/tree-ssa-operands.c gcc/tree-ssa-alias.c gcc/tree-ssa-phiopt.c gcc/tree-ssa-forwprop.c gcc/tree-nested.c gcc/tree-ssa-dse.c gcc/tree-ssa-dom.c gcc/domwalk.c
+set cc1_7 gcc/tree-tailcall.c gcc/gimple-low.c gcc/tree-iterator.c gcc/tree-phinodes.c gcc/tree-ssanames.c gcc/tree-sra.c gcc/tree-complex.c gcc/tree-ssa-loop.c
+set cc1_8 gcc/tree-ssa-loop-niter.c gcc/tree-ssa-loop-manip.c gcc/tree-ssa-threadupdate.c gcc/tree-vectorizer.c gcc/tree-vect-analyze.c gcc/tree-vect-transform.c gcc/tree-ssa-loop-ivcanon.c gcc/tree-ssa-propagate.c
+set cc1_9 gcc/tree-ssa-loop-ivopts.c gcc/tree-if-conv.c gcc/tree-ssa-loop-unswitch.c gcc/alias.c gcc/bb-reorder.c gcc/bitmap.c gcc/builtins.c gcc/caller-save.c
+set cc1_10 gcc/calls.c gcc/cfg.c gcc/cfganal.c gcc/cfgbuild.c gcc/cfgcleanup.c gcc/cfglayout.c gcc/cfgloop.c gcc/cfgloopanal.c
+set cc1_11 gcc/cfgloopmanip.c gcc/loop-init.c gcc/loop-unswitch.c gcc/loop-unroll.c gcc/cfgrtl.c gcc/combine.c gcc/conflict.c gcc/convert.c
+set cc1_12 gcc/coverage.c gcc/cse.c gcc/cselib.c gcc/dbxout.c gcc/ddg.c gcc/tree-ssa-loop-ch.c gcc/loop-invariant.c gcc/tree-ssa-loop-im.c
+set cc1_13 gcc/debug.c gcc/df.c gcc/diagnostic.c gcc/dojump.c gcc/dominance.c gcc/loop-doloop.c gcc/dwarf2asm.c gcc/dwarf2out.c
+set cc1_14 gcc/emit-rtl.c gcc/except.c gcc/explow.c gcc/loop-iv.c gcc/expmed.c gcc/expr.c gcc/final.c gcc/flow.c
+set cc1_15 gcc/fold-const.c gcc/function.c gcc/gcse.c gen/genrtl.c gcc/ggc-common.c gcc/global.c gcc/graph.c gen/gtype-desc.c
+set cc1_16 gcc/haifa-sched.c gcc/hooks.c gcc/ifcvt.c gen/insn-attrtab.c gen/insn-emit.c gen/insn-modes.c gen/insn-extract.c gen/insn-opinit.c
+set cc1_17 gen/insn-output.c gen/insn-peep.c gen/insn-recog.c gcc/integrate.c gcc/intl.c gcc/jump.c gcc/langhooks.c gcc/lcm.c
+set cc1_18 gcc/lists.c gcc/local-alloc.c gcc/loop.c gcc/modulo-sched.c gcc/optabs.c gen/options.c gcc/opts.c gcc/params.c
+set cc1_19 gcc/postreload.c gcc/postreload-gcse.c gcc/predict.c gen/insn-preds.c gcc/pointer-set.c gcc/print-rtl.c gcc/print-tree.c gcc/profile.c
+set cc1_20 gcc/value-prof.c gcc/var-tracking.c gcc/real.c gcc/recog.c gcc/reg-stack.c gcc/regclass.c gcc/regmove.c gcc/regrename.c
+set cc1_21 gcc/reload.c gcc/reload1.c gcc/reorg.c gcc/resource.c gcc/rtl.c gcc/rtlanal.c gcc/rtl-error.c gcc/sbitmap.c
+set cc1_22 gcc/sched-deps.c gcc/sched-ebb.c gcc/sched-rgn.c gcc/sched-vis.c gcc/sdbout.c gcc/simplify-rtx.c gcc/sreal.c gcc/stmt.c
+set cc1_23 gcc/stor-layout.c gcc/stringpool.c gcc/targhooks.c gcc/timevar.c gcc/toplev.c gcc/tracer.c gcc/tree.c gcc/tree-dump.c
+set cc1_24 gcc/varasm.c gcc/varray.c gcc/vec.c gcc/version.c gcc/vmsdbgout.c gcc/xcoffout.c gcc/alloc-pool.c gcc/et-forest.c
+set cc1_25 gcc/cfghooks.c gcc/bt-load.c gcc/pretty-print.c gcc/ggc-page.c gcc/web.c gcc/passes.c gcc/rtl-profile.c gcc/tree-profile.c
+set cc1_26 gcc/rtlhooks.c gcc/cfgexpand.c gcc/lambda-mat.c gcc/lambda-trans.c gcc/lambda-code.c gcc/tree-loop-linear.c gcc/config/i386/i386.c gcc/host-default.c
+set cc1_27 gcc/tree-inline.c gcc/cgraph.c gcc/cgraphunit.c
+set cpplib -N -D HAVE_CONFIG_H -I host -I libcpp -I include -I libcpp/include -I library/include libcpp/charset.c libcpp/directives.c libcpp/errors.c libcpp/expr.c libcpp/files.c libcpp/identifiers.c libcpp/init.c libcpp/lex.c libcpp/line-map.c libcpp/macro.c libcpp/mkdeps.c libcpp/pch.c libcpp/symtab.c libcpp/traditional.c
+set iberty_all $iberty libiberty/alloca.c libiberty/fopen_unlocked.c libiberty/argv.c libiberty/choose-temp.c libiberty/concat.c libiberty/cp-demangle.c libiberty/cplus-dem.c libiberty/dyn-string.c libiberty/fibheap.c libiberty/floatformat.c libiberty/getopt.c libiberty/getopt1.c libiberty/getpwd.c libiberty/getruntime.c libiberty/hashtab.c libiberty/hex.c libiberty/lbasename.c libiberty/lrealpath.c libiberty/make-relative-prefix.c libiberty/make-temp-file.c libiberty/md5.c libiberty/objalloc.c libiberty/obstack.c libiberty/partition.c libiberty/physmem.c libiberty/regex.c libiberty/safe-ctype.c libiberty/sort.c libiberty/spaces.c libiberty/splay-tree.c libiberty/ternary.c libiberty/xatexit.c libiberty/xexit.c libiberty/xmalloc.c libiberty/xmemdup.c libiberty/xstrdup.c libiberty/xstrerror.c libiberty/vasprintf.c libiberty/asprintf.c
+files own/ host/ gen/ gcc/ include/ libcpp/ libiberty/ library/
+compile cc1 $cc1_flags $cc1_0 $cc1_1 $cc1_2 $cc1_3 $cc1_4 $cc1_5 $cc1_6 $cc1_7 $cc1_8 $cc1_9 $cc1_10 $cc1_11 $cc1_12 $cc1_13 $cc1_14 $cc1_15 $cc1_16 $cc1_17 $cc1_18 $cc1_19 $cc1_20 $cc1_21 $cc1_22 $cc1_23 $cc1_24 $cc1_25 $cc1_26 $cc1_27 $cpplib $iberty_all $library
