@@ -14,15 +14,19 @@ package() {                                  # NAME OPTIONS OF CONFIGURE...: unp
     make install MAKEINFO=true
 }
 
-unpack() {                                   # NAME, afterwards the present folder
+unpack() {                                   # NAME PATTERNS..., afterwards the present folder. In FortOS all files are in memory, so these files are left out
+    unpacked=$1
+    shift
+    for pattern; do set -- "$@" --exclude="$unpacked/$pattern"; shift; done
+    set +f                                   # callers with patterns begin with set -f
     rm -rf $work/build && mkdir -p $work/build && cd $work/build
-    for archive in $sources/$1.tar.*; do :; done
+    for archive in $sources/$unpacked.tar.*; do :; done
     case $archive in
         *.xz) unpacker=xz ;;
         *.bz2) unpacker=bzip2 ;;
         *) unpacker=gzip ;;
     esac
-    $unpacker -dc "$archive" | tar -xf - --exclude="$1/*/testsuite/*/*" --exclude="$1/Documentation/*/*"
+    $unpacker -dc "$archive" | tar -xf - --exclude="$unpacked/*/testsuite/*/*" "$@"
     cd *
 }
 
@@ -46,7 +50,10 @@ build_mpc() { package mpc-1.0.3 --disable-shared; }
 compiler() {                                 # NAME OPTIONS...: C and C++, without what static programs do not need
     name=$1
     shift
-    unpack $name
+    set -f                                   # languages and libraries that are not built
+    unpack $name gcc/ada/* gcc/brig/* gcc/cobol/* gcc/d/*/* gcc/fortran/* gcc/go/* gcc/java/* gcc/jit/* gcc/m2/* gcc/objc/* gcc/objcp/* gcc/rust/*/* \
+        boehm-gc/* gnattools/* gotools/* libada/* libffi/* libgcobol/* libgfortran/* libgm2/* libgo/* libgomp/* libgrust/* libhsail-rt/* libitm/* \
+        libjava/* libobjc/* liboffloadmic/* libphobos/* libsanitizer/* libvtv/*
     if [ $name = gcc-4.7.4 ]; then           # it knows no musl and expects the tables of glibc in ctype.h
         sed -i 's,os_include_dir="os/gnu-linux",os_include_dir="os/generic",' libstdc++-v3/configure.host
     fi
@@ -60,6 +67,7 @@ compiler() {                                 # NAME OPTIONS...: C and C++, witho
 
 build_gcc4() { compiler gcc-4.7.4 --disable-threads --disable-libmudflap --disable-decimal-float; }
 build_gcc10() { compiler gcc-10.5.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
+build_gcc15() { compiler gcc-15.3.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
 
 build_flex() { package flex-2.6.4 --disable-shared; }
 build_bison() { package bison-3.8.2; }
@@ -84,7 +92,10 @@ build_libelf() {                             # for objtool of Linux. Only the ot
 }
 
 build_linux() {                              # small, with a serial console
-    unpack linux-6.12.123
+    set -f                                   # drivers and processors that tinyconfig does not use. Kconfig and Makefile stay
+    unpack linux-6.12.123 Documentation/*/* tools/testing/* sound/*.[ch] drivers/gpu/*.[ch] drivers/net/*.[ch] drivers/media/*.[ch] \
+        drivers/scsi/*.[ch] drivers/staging/*.[ch] drivers/infiniband/*.[ch] drivers/clk/*.[ch] *.dts *.dtsi arch/arm*/*.[chS] arch/powerpc/*.[chS] \
+        arch/mips/*.[chS] arch/riscv/*.[chS] arch/s390/*.[chS] arch/sparc/*.[chS]
     export KBUILD_BUILD_TIMESTAMP=2026-01-01 KBUILD_BUILD_USER=u KBUILD_BUILD_HOST=h
     make headers                             # for objtool
     cp -r usr/include/. /usr/include
