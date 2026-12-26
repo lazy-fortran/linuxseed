@@ -19,4 +19,5 @@ for name in m rt pthread crypt util xnet resolv dl; do   # musl has all of them 
 done
 cd /work
 /build.sh "$@" && exec sha256sum /usr/bin/as /usr/bin/ld /usr/bin/make /usr/bin/bash /usr/lib/libgmp.a \
-    /usr/libexec/gcc/x86_64-linux-musl/10.5.0/cc1 /usr/libexec/gcc/x86_64-linux-musl/10.5.0/cc1plus /linux
+    /usr/libexec/gcc/x86_64-linux-musl/10.5.0/cc1 /usr/libexec/gcc/x86_64-linux-musl/10.5.0/cc1plus \
+    /usr/libexec/gcc/x86_64-linux-musl/15.3.0/cc1 /usr/libexec/gcc/x86_64-linux-musl/15.3.0/cc1plus /linux

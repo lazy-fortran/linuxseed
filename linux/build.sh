@@ -51,7 +51,7 @@ compiler() {                                 # NAME OPTIONS...: C and C++, witho
     name=$1
     shift
     set -f                                   # languages and libraries that are not built
-    unpack $name gcc/ada/* gcc/brig/* gcc/cobol/* gcc/d/*/* gcc/fortran/* gcc/go/* gcc/java/* gcc/jit/* gcc/m2/* gcc/objc/* gcc/objcp/* gcc/rust/*/* \
+    unpack $name gcc/ada/* gcc/brig/* gcc/cobol/* gcc/d/*/* gcc/fortran/* gcc/go/* gcc/java/* gcc/jit/* gcc/m2/* gcc/objc/* gcc/objcp/* gcc/rust/[!b]*/* \
         boehm-gc/* gnattools/* gotools/* libada/* libffi/* libgcobol/* libgfortran/* libgm2/* libgo/* libgomp/* libgrust/* libhsail-rt/* libitm/* \
         libjava/* libobjc/* liboffloadmic/* libphobos/* libsanitizer/* libvtv/*
     if [ $name = gcc-4.7.4 ]; then           # it knows no musl and expects the tables of glibc in ctype.h
@@ -60,7 +60,7 @@ compiler() {                                 # NAME OPTIONS...: C and C++, witho
     mkdir -p made gcc/testsuite/selftests && cd made      # the Makefile of GCC 10 asks for this folder
     ../configure --prefix=/usr --enable-languages=c,c++ --disable-bootstrap --disable-multilib --disable-shared --disable-nls --disable-libssp \
         --disable-libgomp --disable-libquadmath --disable-libitm --disable-lto --disable-plugin --disable-werror LDFLAGS=-static \
-        CFLAGS=-O2 CXXFLAGS=-O2 "$@"
+        --disable-libstdcxx-pch CFLAGS=-O2 CXXFLAGS=-O2 CFLAGS_FOR_TARGET=-O2 CXXFLAGS_FOR_TARGET=-O2 "$@"
     make -j$JOBS MAKEINFO=true
     make install MAKEINFO=true
 }
@@ -91,11 +91,17 @@ build_libelf() {                             # for objtool of Linux. Only the ot
     cp libelf/libelf.h libelf/gelf.h version.h /usr/include
 }
 
+code_in() {                                  # FOLDERS...: patterns for their C and assembly at each depth, because * does not match a / for the tar of BusyBox
+    for folder; do
+        for depth in '' '*/' '*/*/' '*/*/*/' '*/*/*/*/' '*/*/*/*/*/' '*/*/*/*/*/*/' '*/*/*/*/*/*/*/' '*/*/*/*/*/*/*/*/'; do echo "$folder/$depth*.[chS]"; done
+    done
+}
+
 build_linux() {                              # small, with a serial console
     set -f                                   # drivers and processors that tinyconfig does not use. Kconfig and Makefile stay
-    unpack linux-6.12.123 Documentation/*/* tools/testing/* sound/*.[ch] drivers/gpu/*.[ch] drivers/net/*.[ch] drivers/media/*.[ch] \
-        drivers/scsi/*.[ch] drivers/staging/*.[ch] drivers/infiniband/*.[ch] drivers/clk/*.[ch] *.dts *.dtsi arch/arm*/*.[chS] arch/powerpc/*.[chS] \
-        arch/mips/*.[chS] arch/riscv/*.[chS] arch/s390/*.[chS] arch/sparc/*.[chS]
+    unpack linux-6.12.123 Documentation/*/* tools/testing/* arch/*/boot/dts/* \
+        $(code_in sound drivers/gpu drivers/net drivers/media drivers/scsi drivers/staging drivers/infiniband drivers/clk \
+            arch/arm arch/arm64 arch/powerpc arch/mips arch/riscv arch/s390 arch/sparc)
     export KBUILD_BUILD_TIMESTAMP=2026-01-01 KBUILD_BUILD_USER=u KBUILD_BUILD_HOST=h
     make headers                             # for objtool
     cp -r usr/include/. /usr/include
@@ -111,7 +117,7 @@ if [ "$1" = one ]; then                      # a shell of its own, because set -
     exit
 fi
 mkdir -p $work
-[ $# -gt 0 ] || set -- make m4 flex bison bash binutils gmp mpfr mpc gcc4 gcc10 zlib libelf linux
+[ $# -gt 0 ] || set -- make m4 flex bison bash binutils gmp mpfr mpc gcc4 gcc10 gcc15 zlib libelf linux
 for name; do
     start=$(date +%s)
     if sh "$0" one $name > $work/$name.log 2>&1; then
