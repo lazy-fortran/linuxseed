@@ -1,4 +1,4 @@
-! Builds the command gcc for Linux programs and the start files crtbegin.o and crtend.o, so that configure and make can use the compiler.
+! Builds the command gcc for Linux programs and the start files crtbegin.o, crtbeginT.o and crtend.o, so that configure and make can use the compiler.
 ! gcc finds cc1, as, ld and libgcc.a in /usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4 or in /usr/bin and the C library in /usr/lib.
 set paths -D STANDARD_STARTFILE_PREFIX="/usr/lib/" -D STANDARD_EXEC_PREFIX="/usr/lib/gcc/" -D STANDARD_LIBEXEC_PREFIX="/usr/lib/gcc/" -D STANDARD_BINDIR_PREFIX="/usr/bin/" -D TOOLDIR_BASE_PREFIX="/usr/lib/" -D PREFIX="/usr" -D LOCALEDIR="/usr/share/locale" -D DEFAULT_TARGET_VERSION="4.0.4" -D DEFAULT_TARGET_MACHINE="x86_64-unknown-linux-gnu" -D LINKER_NAME="ld"
 set own -N -I own -I gen -I gcc -I include -I libcpp/include -I library/include -D IN_GCC -D HAVE_CONFIG_H
@@ -10,5 +10,7 @@ set start -w -O2 -nostdinc -finhibit-size-directive -fno-inline-functions -fno-e
 files own/ gen/ gcc/ include/ musl/include/ musl/generated/ musl/arch/generic/ musl/arch/x86_64/
 objects start/ $start -DCRT_BEGIN : gcc/crtstuff.c
 move start/gcc_crtstuff.o lib/crtbegin.o
+objects start/ $start -DCRT_BEGIN -DCRTSTUFFT_O : gcc/crtstuff.c
+move start/gcc_crtstuff.o lib/crtbeginT.o
 objects start/ $start -DCRT_END : gcc/crtstuff.c
 move start/gcc_crtstuff.o lib/crtend.o

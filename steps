@@ -20,4 +20,27 @@ linux musl/arch/x86_64 musl/arch/generic musl/generated musl/include
 do binutils-2.17
 do gcc-4.0.4
 compare new/ bin/
-save bin/ lib/
+
+! 4: the command gcc and BusyBox, with which the programs that need configure and make can be built
+do gcc-4.0.4 driver
+do busybox-1.36.1
+
+! 5: the root of a Linux system with these programs, in which linux/build.sh goes on up to a Linux kernel: run linux with the output of this list
+move new/cc1 usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4/cc1
+move lib/crtbegin usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4/crtbegin
+move lib/crtend usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4/crtend
+move lib/libgcc usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4/libgcc
+move gcc-4.0.4/gcc/ginclude/ usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4/include/
+move new/gcc usr/bin/gcc
+move new/as usr/bin/as
+move new/ld usr/bin/ld
+move new/ar usr/bin/ar
+move new/busybox usr/bin/busybox
+move lib/ usr/lib/
+move musl/include/ usr/include/
+move musl/arch/generic/bits/ usr/include/bits/
+move musl/arch/x86_64/bits/ usr/include/bits/
+move musl/generated/bits/ usr/include/bits/
+move linux/init init
+move linux/build.sh build.sh
+save usr/ init build.sh sources/
