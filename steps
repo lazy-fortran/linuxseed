@@ -3,7 +3,7 @@ share bin/ new/ lib/ library/ musl/
 
 ! 1: the chain of FortOS, ffc, and with them the first compiler, assembler, linker and C library
 do fortos steps/chain
-do ffc compiler/steps
+do ffc steps
 do gcc-4.0.4
 do binutils-2.17
 do musl

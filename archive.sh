@@ -17,9 +17,9 @@ mkdir -p "$work/tree/bin"
 cp "$list" "$work/tree/steps"
 cp "$FORTOS/build/x86_64/seed" "$work/tree/bin"
 add fortos "$FORTOS" chain linux steps
-add ffc "$FFC" compiler
-add ffc/frontend "$FORTFRONT/frontend" .
-add library "$FFC/compiler/c/library" .
+add ffc "$FFC" src steps
+add ffc/fortfront "$FORTFRONT/src" .
+add library "$FFC/src/c/library" .
 for name in gcc-4.0.4 binutils-2.17 busybox-1.36.1 make-4.4.1; do [ ! -d "$here/$name" ] || add $name "$here/$name" .; done
 add musl "$here/musl-1.2.5" .
 add gcc-4.0.4 "$sources/gcc-4.0.4" gcc include libcpp libiberty
