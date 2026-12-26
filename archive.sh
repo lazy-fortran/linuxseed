@@ -20,11 +20,12 @@ add fortos "$FORTOS" chain linux steps
 add ffc "$FFC" compiler
 add ffc/frontend "$FORTFRONT/frontend" .
 add library "$FFC/compiler/c/library" .
-for name in gcc-4.0.4 binutils-2.17; do add $name "$here/$name" .; done
+for name in gcc-4.0.4 binutils-2.17 busybox-1.36.1 make-4.4.1; do [ ! -d "$here/$name" ] || add $name "$here/$name" .; done
 add musl "$here/musl-1.2.5" .
 add gcc-4.0.4 "$sources/gcc-4.0.4" gcc include libcpp libiberty
 add binutils-2.17 "$sources/binutils-2.17" bfd opcodes gas ld binutils include libiberty
 add musl "$sources/musl-1.2.5" arch include src crt ldso
+add busybox-1.36.1 "$sources/busybox-1.36.1" include libbb archival coreutils editors findutils shell debianutils miscutils console-tools applets util-linux init procps libpwdgrp networking
 cd "$work/tree"
 { echo steps; find . -type f ! -path ./steps | sed 's|^\./||' | LC_ALL=C sort; } > ../names
 tar -cf "$work/archive" --format=ustar --owner=0 --group=0 --mtime=@0 --mode=644 --no-recursion -T ../names
