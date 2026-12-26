@@ -1,0 +1,1 @@
+/* The driver knows only the languages in gcc.c itself */

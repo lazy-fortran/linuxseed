@@ -15,9 +15,9 @@ do binutils-2.17
 do gcc-4.0.4
 move new/ bin/
 
-! 3: once more by the Linux programs
+! 3: once more by the Linux programs, with the same bytes. An error of ffc in the translation of GCC would show here
 linux musl/arch/x86_64 musl/arch/generic musl/generated musl/include
 do binutils-2.17
 do gcc-4.0.4
-move new/ bin/
+compare new/ bin/
 save bin/ lib/

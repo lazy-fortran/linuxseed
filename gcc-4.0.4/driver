@@ -1,0 +1,14 @@
+! Builds the command gcc for Linux programs and the start files crtbegin.o and crtend.o, so that configure and make can use the compiler.
+! gcc finds cc1, as, ld and libgcc.a in /usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4 or in /usr/bin and the C library in /usr/lib.
+set paths -D STANDARD_STARTFILE_PREFIX="/usr/lib/" -D STANDARD_EXEC_PREFIX="/usr/lib/gcc/" -D STANDARD_LIBEXEC_PREFIX="/usr/lib/gcc/" -D STANDARD_BINDIR_PREFIX="/usr/bin/" -D TOOLDIR_BASE_PREFIX="/usr/lib/" -D PREFIX="/usr" -D LOCALEDIR="/usr/share/locale" -D DEFAULT_TARGET_VERSION="4.0.4" -D DEFAULT_TARGET_MACHINE="x86_64-unknown-linux-gnu" -D LINKER_NAME="ld"
+set own -N -I own -I gen -I gcc -I include -I libcpp/include -I library/include -D IN_GCC -D HAVE_CONFIG_H
+set iberty -N -D HAVE_CONFIG_H -D HAVE_FORK -D HAVE_SYS_WAIT_H -D HAVE_WAITPID -I host -I include -I libiberty -I library/include
+files own/ host/ gen/ gcc/ include/ libcpp/include/ libiberty/ library/
+compile gcc $own $paths gcc/gcc.c gcc/gccspec.c gcc/intl.c gcc/prefix.c gcc/version.c $iberty libiberty/pex-unix.c libiberty/argv.c libiberty/choose-temp.c libiberty/concat.c libiberty/fopen_unlocked.c libiberty/hashtab.c libiberty/hex.c libiberty/lbasename.c libiberty/lrealpath.c libiberty/make-relative-prefix.c libiberty/make-temp-file.c libiberty/obstack.c libiberty/physmem.c libiberty/safe-ctype.c libiberty/xatexit.c libiberty/xexit.c libiberty/xmalloc.c libiberty/xmemdup.c libiberty/xstrdup.c libiberty/xstrerror.c libiberty/vasprintf.c libiberty/asprintf.c library/start.c
+
+set start -w -O2 -nostdinc -finhibit-size-directive -fno-inline-functions -fno-exceptions -fno-zero-initialized-in-bss -fno-unit-at-a-time -fno-omit-frame-pointer -fno-asynchronous-unwind-tables -DIN_GCC -DHAVE_CONFIG_H -Iown -Igen -Igcc -Iinclude -Imusl/arch/x86_64 -Imusl/arch/generic -Imusl/generated -Imusl/include
+files own/ gen/ gcc/ include/ musl/include/ musl/generated/ musl/arch/generic/ musl/arch/x86_64/
+objects start/ $start -DCRT_BEGIN : gcc/crtstuff.c
+move start/gcc_crtstuff.o lib/crtbegin.o
+objects start/ $start -DCRT_END : gcc/crtstuff.c
+move start/gcc_crtstuff.o lib/crtend.o
