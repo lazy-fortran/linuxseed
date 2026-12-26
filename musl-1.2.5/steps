@@ -1,4 +1,4 @@
-! Builds the C library musl 1.2.5 for Linux programs and the helper library of GCC. The steps are explained in ../gcc-4.0.4/steps
+! Builds the C library musl 1.2.5 for Linux programs. The steps are explained in ../gcc-4.0.4/steps
 !   objects FOLDER FLAGS... : FILES...   object files by cc1 and as. NAME=FILE defines LNAME
 !   @X                                   all files whose names begin with X
 
@@ -53,8 +53,3 @@ run - ar rcs lib/libc.a @obj/
 move crt_crt_crt1.o lib/crt1.o
 move crt_crt_x86_64_crti.o lib/crti.o
 move crt_crt_x86_64_crtn.o lib/crtn.o
-
-files own/ gen/ gcc/ inc/ include/ generated/ arch/generic/bits/ arch/x86_64/bits/
-objects libgcc/ $flags -DIN_GCC -DIN_LIBGCC2 -D__GCC_FLOAT_NOT_NEEDED -DHAVE_CONFIG_H -Iown -Igen -Igcc -Iinc -Iarch/x86_64 -Iarch/generic -Igenerated -Iinclude : _muldi3=gcc/libgcc2.c _negdi2=gcc/libgcc2.c _lshrdi3=gcc/libgcc2.c _ashldi3=gcc/libgcc2.c _ashrdi3=gcc/libgcc2.c _cmpdi2=gcc/libgcc2.c _ucmpdi2=gcc/libgcc2.c _clear_cache=gcc/libgcc2.c _enable_execute_stack=gcc/libgcc2.c _trampoline=gcc/libgcc2.c __main=gcc/libgcc2.c _absvsi2=gcc/libgcc2.c _absvdi2=gcc/libgcc2.c _addvsi3=gcc/libgcc2.c _addvdi3=gcc/libgcc2.c _subvsi3=gcc/libgcc2.c _subvdi3=gcc/libgcc2.c _mulvsi3=gcc/libgcc2.c _mulvdi3=gcc/libgcc2.c _negvsi2=gcc/libgcc2.c _negvdi2=gcc/libgcc2.c _ctors=gcc/libgcc2.c _ffssi2=gcc/libgcc2.c _ffsdi2=gcc/libgcc2.c _clz=gcc/libgcc2.c _clzsi2=gcc/libgcc2.c _clzdi2=gcc/libgcc2.c _ctzsi2=gcc/libgcc2.c _ctzdi2=gcc/libgcc2.c _popcount_tab=gcc/libgcc2.c _popcountsi2=gcc/libgcc2.c _popcountdi2=gcc/libgcc2.c _paritysi2=gcc/libgcc2.c _paritydi2=gcc/libgcc2.c _powisf2=gcc/libgcc2.c _powidf2=gcc/libgcc2.c _powixf2=gcc/libgcc2.c _mulsc3=gcc/libgcc2.c _muldc3=gcc/libgcc2.c _mulxc3=gcc/libgcc2.c _divsc3=gcc/libgcc2.c _divdc3=gcc/libgcc2.c _divxc3=gcc/libgcc2.c _fixunssfsi=gcc/libgcc2.c _fixunsdfsi=gcc/libgcc2.c _fixunsxfsi=gcc/libgcc2.c _fixdfdi=gcc/libgcc2.c _fixunsdfdi=gcc/libgcc2.c _fixsfdi=gcc/libgcc2.c _fixunssfdi=gcc/libgcc2.c _fixxfdi=gcc/libgcc2.c _fixunsxfdi=gcc/libgcc2.c _floatdisf=gcc/libgcc2.c _floatdidf=gcc/libgcc2.c _floatdixf=gcc/libgcc2.c _divdi3=gcc/libgcc2.c _moddi3=gcc/libgcc2.c _udivdi3=gcc/libgcc2.c _umoddi3=gcc/libgcc2.c _udiv_w_sdiv=gcc/libgcc2.c _udivmoddi4=gcc/libgcc2.c
-files libgcc/
-run - ar rcs lib/libgcc.a @libgcc/
