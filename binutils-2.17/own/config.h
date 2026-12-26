@@ -60,3 +60,6 @@
 #define HAVE_bfd_elf64_big_generic_vec 1
 #define HAVE_bfd_elf32_little_generic_vec 1
 #define HAVE_bfd_elf32_big_generic_vec 1
+#define HAVE_STDARG_H 1
+#define HAVE_TIME_T_IN_TIME_H 1
+#define HAVE_TIME_T_IN_TYPES_H 1
