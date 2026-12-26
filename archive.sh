@@ -23,7 +23,7 @@ add_commit() {                           # FOLDER CLONE NAME FROM NAMES...: the 
 mkdir -p "$work/tree/bin"
 cp "$list" "$work/tree/steps"
 cp "$FORTOS/build/x86_64/seed" "$work/tree/bin"
-add_commit fortos "$FORTOS" fortos "" chain linux steps
+add_commit fortos "$FORTOS" fortos "" chain linux steps kernel/hashes.f90 kernel/hardware/x86_64/hashing.a2
 add_commit ffc "$FFC" ffc "" src steps
 add_commit ffc/fortfront "$FORTFRONT" fortfront src
 add_commit library "$FORTRT" fortrt c
