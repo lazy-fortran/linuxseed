@@ -30,7 +30,12 @@ once more with itself. It runs in a root with these programs, needs `/dev/null`,
 [go/sources.sha256](go/sources.sha256) from `/sources`. In FortOS all programs have the same bytes as on Linux.
 
 [go/modules.sh](go/modules.sh) makes the Go tools for the page as WebAssembly modules, with the changes in [go/modules.patch](go/modules.patch): the command `go` starts programs by the
-calls of FortOS, since WASI has none. The library is then compiled by them in the Linux layer: `go build std`. The archive of both is `packages/go.tar.gz` of the page.
+calls of FortOS, since WASI has none. The library is then compiled by them in the Linux layer: `go build std`. Both together, with `go` and `gofmt` in
+`usr/bin`, are the package of the page. [go/order](go/order) has the files that programs with the usual packages need, in the order of their use, and the other files follow:
+
+```sh
+{ cat go/order; (cd FOLDER && find usr root -type f | sort); } | awk '!seen[$0]++' | sh ../fortos/tools/package.sh FOLDER STORE go gofmt
+```
 
 | Folder | Content | License |
 |---|---|---|
