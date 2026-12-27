@@ -6,7 +6,7 @@ $b [ -e /bin ] || $b ln -s usr/bin /bin
 $b [ -e /lib ] || $b ln -s usr/lib /lib
 for name in $($b --list); do [ -e /usr/bin/$name ] || $b ln -s busybox /usr/bin/$name; done
 mkdir -p /dev /etc /proc /root /tmp /work
-[ -e /dev/null ] || { mknod -m 666 /dev/null c 1 3 && mknod -m 666 /dev/zero c 1 5 && mknod -m 666 /dev/urandom c 1 9; }
+[ -e /dev/null ] || { mknod -m 666 /dev/null c 1 3 && mknod -m 666 /dev/zero c 1 5 && mknod -m 666 /dev/random c 1 8 && mknod -m 666 /dev/urandom c 1 9; }
 echo 'root:x:0:0:root:/root:/bin/sh' > /etc/passwd
 echo 'root:x:0:' > /etc/group
 if [ ! -e /usr/bin/ranlib ]; then                 # until binutils 2.30 and GCC 4.7.4 bring their own
@@ -17,7 +17,20 @@ fi
 for name in m rt pthread crypt util xnet resolv dl; do   # musl has all of them in libc.a
     [ -e /usr/lib/lib$name.a ] || printf '!<arch>\n' > /usr/lib/lib$name.a
 done
+
+pack() {                                          # Linux with BusyBox as its only files, in the form for the program guest of FortOS
+    rm -rf /work/guest && mkdir -p /work/guest/files/bin && cd /work/guest
+    cp /linux kernel
+    cp $b files/bin
+    cat > files/start << 'END'
+for name in $(/bin/busybox --list); do /bin/busybox ln -s busybox /bin/$name; done
+export PATH=/bin PS1='linux# '
+exec sh
+END
+    echo 'console=ttyS0 lpj=4000000 panic=-1 rdinit=/bin/busybox -- sh /start' > arguments
+    (cd files && find . | sort | cpio -o -H newc | gzip -9n > ../initrd)
+    tar -cf - kernel initrd arguments
+}
+exec 3>&1 1>&2                                    # messages go to the console, the output is the archive
 cd /work
-/build.sh "$@" && exec sha256sum /usr/bin/as /usr/bin/ld /usr/bin/make /usr/bin/bash /usr/lib/libgmp.a \
-    /usr/libexec/gcc/x86_64-linux-musl/10.5.0/cc1 /usr/libexec/gcc/x86_64-linux-musl/10.5.0/cc1plus \
-    /usr/libexec/gcc/x86_64-linux-musl/15.3.0/cc1 /usr/libexec/gcc/x86_64-linux-musl/15.3.0/cc1plus /linux
+/build.sh "$@" && find /usr/bin /usr/lib /usr/lib64 /usr/libexec /linux -type f | sort | xargs sha256sum && pack >&3
