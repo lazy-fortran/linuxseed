@@ -24,3 +24,4 @@ run linux < root                GCC 10.5, GCC 15.3 and Linux 6.12, by linux/buil
 
 The sources of these programs are not part of this repository. Whoever passes on a program built with it also has to offer its source and these lists.
 `commits` names the states of our own repositories that the archive takes.
+The image of FortOS that runs the lists has to come from the same commit, because its kernel and the Linux layer in the archive share the layout of the registers.
