@@ -29,6 +29,9 @@ place of `sed`, which differs between both.
 once more with itself. It runs in a root with these programs, needs `/dev/null`, `/dev/zero` and `/dev/urandom`, and takes the archives in
 [go/sources.sha256](go/sources.sha256) from `/sources`. In FortOS all programs have the same bytes as on Linux.
 
+[go/modules.sh](go/modules.sh) makes the Go tools for the page as WebAssembly modules, with the changes in [go/modules.patch](go/modules.patch): the command `go` starts programs by the
+calls of FortOS, since WASI has none. The library is then compiled by them in the Linux layer: `go build std`. The archive of both is `packages/go.tar.gz` of the page.
+
 | Folder | Content | License |
 |---|---|---|
 | `gcc-4.0.4`, `binutils-2.17` | lists of steps, configuration, files that the original programs generate | GPL 2 or later |
