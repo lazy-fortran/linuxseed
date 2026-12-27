@@ -25,6 +25,10 @@ virtual machine, and all are equal.
 `cc1`, `cc1plus`, `as`, `ld`, `libc.a` and `libstdc++.a`. Of the other four, three are leftovers of the origins (`libfl.a`, `liby.a`, `libiberty.a`), and `fixincl` contains the
 place of `sed`, which differs between both.
 
+[go/build.sh](go/build.sh) builds Go with this GCC: 1.4 from its C sources, then 1.17.13, 1.20.14, 1.22.12, 1.24.13, 1.26.12 and 1.27.5, each with the one before, and 1.27.5
+once more with itself. It runs in a root with these programs, needs `/dev/null`, `/dev/zero` and `/dev/urandom`, and takes the archives in
+[go/sources.sha256](go/sources.sha256) from `/sources`. In FortOS all programs have the same bytes as on Linux.
+
 | Folder | Content | License |
 |---|---|---|
 | `gcc-4.0.4`, `binutils-2.17` | lists of steps, configuration, files that the original programs generate | GPL 2 or later |
