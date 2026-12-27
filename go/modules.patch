@@ -1,0 +1,442 @@
+diff go/src/cmd/go/internal/lockedfile/internal/filelock/filelock_other.go
+--- go/src/cmd/go/internal/lockedfile/internal/filelock/filelock_other.go
++++ go/src/cmd/go/internal/lockedfile/internal/filelock/filelock_other.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !unix && !windows
++//go:build !unix && !windows && !wasip1
+ 
+ package filelock
+ 
+diff go/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
+--- go/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
++++ go/src/cmd/go/internal/lockedfile/internal/filelock/filelock_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build darwin || dragonfly || freebsd || illumos || linux || netbsd || openbsd
++//go:build darwin || dragonfly || freebsd || illumos || linux || netbsd || openbsd || wasip1
+ 
+ package filelock
+ 
+diff go/src/internal/syscall/unix/eaccess_wasip1.go
+--- go/src/internal/syscall/unix/eaccess_wasip1.go
++++ go/src/internal/syscall/unix/eaccess_wasip1.go
+@@ -0,0 +1,13 @@
++// Copyright 2026 The FortOS authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build wasip1
++
++package unix
++
++import "syscall"
++
++
++
++func Eaccess(path string, mode uint32) error { return syscall.Access(path, mode) }
+diff go/src/os/exec/lp_unix.go
+--- go/src/os/exec/lp_unix.go
++++ go/src/os/exec/lp_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix
++//go:build unix || wasip1
+ 
+ package exec
+ 
+diff go/src/os/exec/lp_wasm.go
+--- go/src/os/exec/lp_wasm.go
++++ go/src/os/exec/lp_wasm.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build wasm
++//go:build js && wasm
+ 
+ package exec
+ 
+diff go/src/os/pipe_wasip1.go
+--- go/src/os/pipe_wasip1.go
++++ go/src/os/pipe_wasip1.go
+@@ -0,0 +1,19 @@
++// Copyright 2026 The FortOS authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build wasip1
++
++package os
++
++import "syscall"
++
++// Pipe returns a connected pair of Files; reads from r return bytes written to w.
++// It returns the files and an error, if any.
++func Pipe() (r *File, w *File, err error) {
++	var p [2]int
++	if err := syscall.Pipe(p[:]); err != nil {
++		return nil, nil, NewSyscallError("pipe", err)
++	}
++	return newFile(p[0], "|0", kindPipe, true), newFile(p[1], "|1", kindPipe, true), nil
++}
+diff go/src/os/pipe_wasm.go
+--- go/src/os/pipe_wasm.go
++++ go/src/os/pipe_wasm.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build wasm
++//go:build js && wasm
+ 
+ package os
+ 
+@@ -11,6 +11,6 @@
+ // Pipe returns a connected pair of Files; reads from r return bytes written to w.
+ // It returns the files and an error, if any.
+ func Pipe() (r *File, w *File, err error) {
+-	// Neither GOOS=js nor GOOS=wasip1 have pipes.
++	// GOOS=js has no pipes.
+ 	return nil, nil, NewSyscallError("pipe", syscall.ENOSYS)
+ }
+diff go/src/os/wait_unimp.go
+--- go/src/os/wait_unimp.go
++++ go/src/os/wait_unimp.go
+@@ -2,10 +2,10 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-// aix, darwin, js/wasm, openbsd, solaris and wasip1/wasm don't implement
++// aix, darwin, js/wasm, openbsd and solaris don't implement
+ // waitid/wait6.
+ 
+-//go:build aix || darwin || (js && wasm) || openbsd || solaris || wasip1
++//go:build aix || darwin || (js && wasm) || openbsd || solaris
+ 
+ package os
+ 
+diff go/src/os/wait_wasip1.go
+--- go/src/os/wait_wasip1.go
++++ go/src/os/wait_wasip1.go
+@@ -0,0 +1,24 @@
++// Copyright 2026 The FortOS authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build wasip1
++
++package os
++
++import (
++	"syscall"
++	"time"
++)
++
++// blockUntilWaitable sleeps until the process has ended. A call that waits would stop the goroutines that read its output, since all
++// of them share one thread.
++func (p *Process) blockUntilWaitable() (bool, error) {
++	for pause := 100 * time.Microsecond; ; pause = min(2*pause, 10*time.Millisecond) {
++		ended, err := syscall.HasEnded(p.Pid)
++		if err != nil || ended {
++			return ended, NewSyscallError("waitid", err)
++		}
++		time.Sleep(pause)
++	}
++}
+diff go/src/runtime/lock_wasip1.go
+--- go/src/runtime/lock_wasip1.go
++++ go/src/runtime/lock_wasip1.go
+@@ -97,7 +97,9 @@
+ 		if n.key != 0 {
+ 			return true
+ 		}
+-		if sched_yield() != 0 {
++		if runqempty(gp.m.p.ptr()) && sched.runq.empty() {
++			usleep(1000) // FortOS: other programs share the processor
++		} else if sched_yield() != 0 {
+ 			throw("sched_yield failed")
+ 		}
+ 		Gosched()
+diff go/src/syscall/fortos_wasip1.go
+--- go/src/syscall/fortos_wasip1.go
++++ go/src/syscall/fortos_wasip1.go
+@@ -0,0 +1,212 @@
++// Copyright 2026 The FortOS authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build wasip1
++
++package syscall
++
++import (
++	"runtime"
++	"unsafe"
++)
++
++// WASI preview 1 has neither processes nor pipes. FortOS answers calls of Linux for x86-64 beside it, and its call 1000000 starts a
++// program as posix_spawn does.
++
++//go:wasmimport fortos linux
++func linux(number, a, b, c, d, e, f int64) int64
++
++const (
++	linuxAccess = 21
++	linuxFlock  = 73
++	linuxPipe2  = 293
++	linuxWaitid = 247
++	linuxWait4  = 61
++	linuxKill   = 62
++	linuxSpawn  = 1000000
++
++	WNOHANG = 1
++
++	LOCK_SH = 1
++	LOCK_EX = 2
++	LOCK_UN = 8
++
++	linuxWexited   = 4
++	linuxWnowait   = 1 << 24
++	linuxOCloexec  = 1 << 19
++	linuxONonblock = 1 << 11
++
++	spawnDup   = 0
++	spawnClose = 1
++	spawnChdir = 2
++)
++
++// A program under Linux and WASI count errors in different orders.
++var linuxErrors = [...]Errno{1: EPERM, 2: ENOENT, 3: ESRCH, 4: EINTR, 5: EIO, 7: E2BIG, 8: ENOEXEC, 9: EBADF, 10: ECHILD, 11: EAGAIN,
++	12: ENOMEM, 13: EACCES, 14: EFAULT, 17: EEXIST, 20: ENOTDIR, 21: EISDIR, 22: EINVAL, 23: ENFILE, 24: EMFILE, 32: EPIPE,
++	36: ENAMETOOLONG, 38: ENOSYS, 40: ELOOP}
++
++func callLinux(number, a, b, c, d, e int64) (int, error) {
++	r := linux(number, a, b, c, d, e, 0)
++	if r >= 0 {
++		return int(r), nil
++	}
++	if int(-r) < len(linuxErrors) && linuxErrors[-r] != 0 {
++		return -1, linuxErrors[-r]
++	}
++	return -1, EIO
++}
++
++func place[T any](p *T) int64 { return int64(uintptr(unsafe.Pointer(p))) }
++
++// pointers returns the addresses of texts as numbers of 8 bytes with a zero at the end, as programs for x86-64 have them.
++func pointers(texts []string) ([]int64, []*byte, error) {
++	list := make([]int64, len(texts)+1)
++	keep := make([]*byte, len(texts))
++	for i, s := range texts {
++		p, err := BytePtrFromString(s)
++		if err != nil {
++			return nil, nil, err
++		}
++		keep[i] = p
++		list[i] = place(p)
++	}
++	return list, keep, nil
++}
++
++func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error) {
++	if attr == nil {
++		attr = &ProcAttr{}
++	}
++	dir := attr.Dir
++	if dir == "" {
++		if dir, err = Getwd(); err != nil {
++			return 0, 0, err
++		}
++	}
++	if !isAbs(dir) {
++		dir = joinPath(cwd, dir)
++	}
++	path, err := BytePtrFromString(argv0)
++	if err != nil {
++		return 0, 0, err
++	}
++	folder, err := BytePtrFromString(dir)
++	if err != nil {
++		return 0, 0, err
++	}
++	arguments, keep1, err := pointers(argv)
++	if err != nil {
++		return 0, 0, err
++	}
++	env := make([]string, 0, len(attr.Env)+1)
++	for _, s := range attr.Env {
++		if len(s) < 4 || s[:4] != "PWD=" {
++			env = append(env, s)
++		}
++	}
++	variables, keep2, err := pointers(append(env, "PWD="+dir)) // where a WASI program begins
++	if err != nil {
++		return 0, 0, err
++	}
++	const aside = 128 // the files pass through free numbers, since one may stand where another has to go
++	actions := []uint32{spawnChdir, uint32(uintptr(unsafe.Pointer(folder))), 0}
++	for i, fd := range attr.Files {
++		if int(fd) >= 0 {
++			actions = append(actions, spawnDup, uint32(fd), uint32(aside+i))
++		}
++	}
++	for i, fd := range attr.Files {
++		if int(fd) >= 0 {
++			actions = append(actions, spawnDup, uint32(aside+i), uint32(i), spawnClose, uint32(aside+i), 0)
++		} else {
++			actions = append(actions, spawnClose, uint32(i), 0)
++		}
++	}
++	pid, err = callLinux(linuxSpawn, place(path), place(&arguments[0]), place(&variables[0]), place(&actions[0]), int64(len(actions)/3))
++	runtime.KeepAlive(path)
++	runtime.KeepAlive(folder)
++	runtime.KeepAlive(arguments)
++	runtime.KeepAlive(variables)
++	runtime.KeepAlive(actions)
++	runtime.KeepAlive(keep1)
++	runtime.KeepAlive(keep2)
++	if err != nil {
++		return 0, 0, err
++	}
++	return pid, 0, nil
++}
++
++func Wait4(pid int, wstatus *WaitStatus, options int, rusage *Rusage) (wpid int, err error) {
++	status := new(int32)
++	wpid, err = callLinux(linuxWait4, int64(pid), place(status), int64(options), 0, 0)
++	if wstatus != nil {
++		*wstatus = WaitStatus(*status)
++	}
++	return wpid, err
++}
++
++// HasEnded reports whether Wait4 for this process would answer at once.
++func HasEnded(pid int) (bool, error) {
++	report := new([32]int32)
++	_, err := callLinux(linuxWaitid, 1, int64(pid), place(report), WNOHANG|linuxWexited|linuxWnowait, 0)
++	return report[0] != 0, err
++}
++
++func Pipe(fd []int) error {
++	if len(fd) != 2 {
++		return EINVAL
++	}
++	ends := new([2]int32)
++	if _, err := callLinux(linuxPipe2, place(ends), linuxOCloexec|linuxONonblock, 0, 0, 0); err != nil {
++		return err
++	}
++	fd[0], fd[1] = int(ends[0]), int(ends[1])
++	return nil
++}
++
++func Access(path string, mode uint32) error {
++	if !isAbs(path) {
++		path = joinPath(cwd, path)
++	}
++	p, err := BytePtrFromString(path)
++	if err != nil {
++		return err
++	}
++	_, err = callLinux(linuxAccess, place(p), int64(mode), 0, 0, 0)
++	runtime.KeepAlive(p)
++	return err
++}
++
++func Flock(fd int, how int) error {
++	_, err := callLinux(linuxFlock, int64(fd), int64(how), 0, 0, 0)
++	return err
++}
++
++func killOther(pid int, signum Signal) error {
++	_, err := callLinux(linuxKill, int64(pid), int64(signum), 0, 0, 0)
++	return err
++}
++
++func (w WaitStatus) Exited() bool       { return w&127 == 0 }
++func (w WaitStatus) Signaled() bool     { return w&127 != 0 && w&127 != 127 }
++func (w WaitStatus) CoreDump() bool     { return w.Signaled() && w&128 != 0 }
++func (w WaitStatus) Stopped() bool      { return w&255 == 127 }
++func (w WaitStatus) Continued() bool    { return w == 65535 }
++func (w WaitStatus) StopSignal() Signal { return Signal(w >> 8) }
++func (w WaitStatus) TrapCause() int     { return -1 }
++
++func (w WaitStatus) ExitStatus() int {
++	if !w.Exited() {
++		return -1
++	}
++	return int(w>>8) & 255
++}
++
++func (w WaitStatus) Signal() Signal {
++	if !w.Signaled() {
++		return SIGNONE
++	}
++	return Signal(w & 127)
++}
+diff go/src/syscall/fs_wasip1.go
+--- go/src/syscall/fs_wasip1.go
++++ go/src/syscall/fs_wasip1.go
+@@ -939,10 +939,6 @@
+ 	return ENOSYS
+ }
+ 
+-func Pipe(fd []int) error {
+-	return ENOSYS
+-}
+-
+ func RandomGet(b []byte) error {
+ 	// random_get in WASI preview1 takes a 32-bit length.
+ 	// If b is larger than 32-bit, return EINVAL. Otherwise overflow occurs,
+diff go/src/syscall/syscall_wasip1.go
+--- go/src/syscall/syscall_wasip1.go
++++ go/src/syscall/syscall_wasip1.go
+@@ -297,16 +297,6 @@
+ 
+ type WaitStatus uint32
+ 
+-func (w WaitStatus) Exited() bool       { return false }
+-func (w WaitStatus) ExitStatus() int    { return 0 }
+-func (w WaitStatus) Signaled() bool     { return false }
+-func (w WaitStatus) Signal() Signal     { return 0 }
+-func (w WaitStatus) CoreDump() bool     { return false }
+-func (w WaitStatus) Stopped() bool      { return false }
+-func (w WaitStatus) Continued() bool    { return false }
+-func (w WaitStatus) StopSignal() Signal { return 0 }
+-func (w WaitStatus) TrapCause() int     { return 0 }
+-
+ // Rusage is a placeholder to allow compilation of the [os/exec] package
+ // because we need Go programs to be portable across platforms. WASI does
+ // not have a mechanism to spawn processes so there is no reason for an
+@@ -395,8 +385,8 @@
+ 	//
+ 	// Any signal that the application raises to the process itself will
+ 	// be interpreted as being cause for termination.
+-	if pid > 0 && pid != Getpid() {
+-		return ESRCH
++	if pid != Getpid() {
++		return killOther(pid, signum)
+ 	}
+ 	ProcExit(128 + int32(signum))
+ 	return nil
+@@ -406,14 +396,6 @@
+ 	return 0, ENOSYS
+ }
+ 
+-func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error) {
+-	return 0, 0, ENOSYS
+-}
+-
+-func Wait4(pid int, wstatus *WaitStatus, options int, rusage *Rusage) (wpid int, err error) {
+-	return 0, ENOSYS
+-}
+-
+ func Umask(mask int) int {
+ 	return 0
+ }
