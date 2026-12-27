@@ -3,8 +3,9 @@
 # It starts from the programs that ../steps builds, and from the unchanged archives of the sources in /sources, see sources.sha256.
 # Every program is linked statically with musl. JOBS programs run at the same time.
 set -e
-sources=/sources work=/work JOBS=${JOBS:-1}
-export LC_ALL=C MAKEINFO=true PATH=/usr/bin
+sources=/sources work=/work JOBS=${JOBS:-$(/usr/bin/busybox nproc)}
+first=/usr/lib/gcc/x86_64-unknown-linux-gnu/4.0.4     # the compiler of the steps
+export LC_ALL=C MAKEINFO=true PATH=/usr/bin:/bin
 
 package() {                                  # NAME OPTIONS OF CONFIGURE...: unpacks, configures, builds and installs
     unpack "$1"
@@ -39,8 +40,12 @@ build_make() {                               # has a script for systems without 
 
 build_m4() { package m4-1.4.19; }
 
-build_binutils() {
-    package binutils-2.30 --disable-gdb --disable-gold --disable-werror --disable-shared --disable-multilib
+build_binutils() {                           # GCC contains a checksum of its archives, which must not depend on the time
+    package binutils-2.30 --enable-deterministic-archives --disable-gdb --disable-gold --disable-werror --disable-shared --disable-multilib
+    objcopy -D /usr/lib/libbfd.a             # made by the ar of the steps, which always writes the time
+    objcopy -D /usr/lib/libopcodes.a
+    objcopy -D /usr/lib/libc.a
+    [ ! -e $first/libgcc.a ] || objcopy -D $first/libgcc.a
 }
 
 build_gmp() { package gmp-6.1.0 --disable-shared; }
@@ -71,8 +76,8 @@ build_gcc15() { compiler gcc-15.3.0 --build=x86_64-linux-musl --disable-libsanit
 
 build_flex() { package flex-2.6.4 --disable-shared; }
 build_bison() { package bison-3.8.2; }
-build_bash() {                               # its test for strtoimax has yes and no exchanged
-    package bash-5.2.21 --without-bash-malloc bash_cv_func_strtoimax=no
+build_bash() {                               # its test for strtoimax has yes and no exchanged. The layer has no /dev/fd, Linux does
+    package bash-5.2.21 --without-bash-malloc bash_cv_func_strtoimax=no bash_cv_dev_fd=absent bash_cv_dev_stdin=absent
 }
 
 build_zlib() {
@@ -112,12 +117,32 @@ build_linux() {                              # small, with a serial console
     cp arch/x86/boot/bzImage /linux
 }
 
+build_clean() {                              # for rounds.sh: headers and libraries of the round before, except what the C++ compiler needs
+    for name in /usr/include/*; do
+        case $name in */c++) ;; *) rm -rf "$name" ;; esac
+    done
+    rm -f /usr/lib/libgmp.*a /usr/lib/libmpfr.*a /usr/lib/libmpc.*a /usr/lib/libz.*a /usr/lib/libelf.*a
+}
+
+build_musl() {
+    unpack musl-1.2.5
+    CC=gcc ./configure --prefix=/usr --syslibdir=/usr/lib --disable-shared
+    make -j$JOBS
+    make install
+}
+
+build_headers() {                            # of Linux, for the C++ library
+    unpack linux-6.12.123
+    make headers
+    cp -r usr/include/. /usr/include
+}
+
 if [ "$1" = one ]; then                      # a shell of its own, because set -e has no effect behind if
     build_$2
     exit
 fi
 mkdir -p $work
-[ $# -gt 0 ] || set -- make m4 flex bison bash binutils gmp mpfr mpc gcc4 gcc10 gcc15 zlib libelf linux
+[ $# -gt 0 ] || set -- make m4 bash binutils flex bison gmp mpfr mpc gcc4 gcc10 gcc15 zlib libelf linux
 for name; do
     start=$(date +%s)
     if sh "$0" one $name > $work/$name.log 2>&1; then

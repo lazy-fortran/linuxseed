@@ -12,8 +12,14 @@ SOURCES holds the unpacked gcc-4.0.4, binutils-2.17, musl-1.2.5 and busybox-1.36
 
 ```text
 run steps < disk: > root        the seed, ffc, GCC 4.0.4, binutils, BusyBox and musl
-run linux < root                GCC 10.5, GCC 15.3 and Linux 6.12, by linux/build.sh
+build guest.txt
+run linux < root > computer     GCC 10.5, GCC 15.3 and Linux 6.12, by linux/build.sh. The hashes of all programs and libraries appear on the console
+attach guest < computer         this Linux with BusyBox, as a guest in FortOS
 ```
+
+[linux/rounds.sh](linux/rounds.sh) compares the GCC from the seed with one that started from Alpine Linux. After two rounds 195 of 199 files are the same byte for byte, among them
+`cc1`, `cc1plus`, `as`, `ld`, `libc.a` and `libstdc++.a`. Of the other four, three are leftovers of the origins (`libfl.a`, `liby.a`, `libiberty.a`), and `fixincl` contains the
+place of `sed`, which differs between both.
 
 | Folder | Content | License |
 |---|---|---|
