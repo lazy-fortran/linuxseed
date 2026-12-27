@@ -1,0 +1,8 @@
+#!/usr/bin/busybox sh
+# First program of the ready system: a shell with GCC 15, binutils, make and BusyBox, all built from the seed
+mknod -m 666 /dev/null c 1 3; mknod -m 666 /dev/zero c 1 5; mknod -m 666 /dev/urandom c 1 9; mknod -m 666 /dev/random c 1 8; mknod -m 666 /dev/tty c 5 0
+export PATH=/usr/bin PS1='\w # ' ENV= HOME=/root
+cd /root
+echo 'Linux programs on FortOS. gcc, make and vi are here. exit ends, and then all files are lost.'
+echo 'Try: gcc hello.c -o hello && ./hello'
+exec sh

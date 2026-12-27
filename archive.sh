@@ -32,7 +32,7 @@ add musl "$here/musl-1.2.5" .
 add gcc-4.0.4 "$sources/gcc-4.0.4" gcc include libcpp libiberty
 add binutils-2.17 "$sources/binutils-2.17" bfd opcodes gas ld binutils include libiberty
 add musl "$sources/musl-1.2.5" arch include src crt ldso
-add linux "$here/linux" init build.sh
+add linux "$here/linux" init build.sh hashes
 (cd "$sources/archives" && sha256sum --quiet -c "$here/linux/sources.sha256")
 add sources "$sources/archives" $(sed 's/.* //' "$here/linux/sources.sha256")
 add busybox-1.36.1 "$sources/busybox-1.36.1" include libbb archival coreutils editors findutils shell debianutils miscutils console-tools applets util-linux init procps libpwdgrp networking

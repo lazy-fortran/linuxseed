@@ -17,6 +17,10 @@ run linux < root > computer     GCC 10.5, GCC 15.3 and Linux 6.12, by linux/buil
 attach guest < computer         this Linux with BusyBox, as a guest in FortOS
 ```
 
+On a USB stick with a menu, `sh ready.sh OUTPUT ROOT` writes the archive of the finished system, and the archive above builds everything on the PC itself. It then compares
+all 463 programs and libraries with [linux/hashes](linux/hashes), the hashes of the build on another computer. With 4 processors and 7 GB of memory this takes 30 minutes in a
+virtual machine, and all are equal.
+
 [linux/rounds.sh](linux/rounds.sh) compares the GCC from the seed with one that started from Alpine Linux. After two rounds 195 of 199 files are the same byte for byte, among them
 `cc1`, `cc1plus`, `as`, `ld`, `libc.a` and `libstdc++.a`. Of the other four, three are leftovers of the origins (`libfl.a`, `liby.a`, `libiberty.a`), and `fixincl` contains the
 place of `sed`, which differs between both.

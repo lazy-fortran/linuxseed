@@ -33,4 +33,13 @@ END
 }
 exec 3>&1 1>&2                                    # messages go to the console, the output is the archive
 cd /work
+if [ -t 0 ]; then                                 # started with attach: compare, then a shell in the finished system
+    [ -e /dev/tty ] || mknod -m 666 /dev/tty c 5 0
+    /build.sh "$@" < /dev/null || exec sh
+    sha256sum -c /hashes > hashes.log 2>&1
+    echo "$(grep -c ': OK$' hashes.log) of $(wc -l < /hashes) programs and libraries have the hashes of the build on another computer"
+    grep -v ': OK$' hashes.log
+    cd /root
+    exec env PS1='\w # ' sh
+fi
 /build.sh "$@" && find /usr/bin /usr/lib /usr/lib64 /usr/libexec /linux -type f | sort | xargs sha256sum && pack >&3

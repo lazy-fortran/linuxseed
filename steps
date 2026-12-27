@@ -43,4 +43,5 @@ move musl/arch/x86_64/bits/ usr/include/bits/
 move musl/generated/bits/ usr/include/bits/
 move linux/init init
 move linux/build.sh build.sh
-save usr/ init build.sh sources/
+move linux/hashes hashes
+save usr/ init build.sh hashes sources/
