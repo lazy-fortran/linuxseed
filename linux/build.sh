@@ -72,7 +72,6 @@ compiler() {                                 # NAME OPTIONS...: C and C++, witho
 
 build_gcc4() { compiler gcc-4.7.4 --disable-threads --disable-libmudflap --disable-decimal-float; }
 build_gcc10() { compiler gcc-10.5.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
-build_gcc15() { compiler gcc-15.3.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
 build_gcc16() { compiler gcc-16.2.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
 
 build_flex() { package flex-2.6.4 --disable-shared; }
@@ -143,7 +142,7 @@ if [ "$1" = one ]; then                      # a shell of its own, because set -
     exit
 fi
 mkdir -p $work
-[ $# -gt 0 ] || set -- make m4 bash binutils flex bison gmp mpfr mpc gcc4 gcc10 gcc15 zlib libelf linux
+[ $# -gt 0 ] || set -- make m4 bash binutils flex bison gmp mpfr mpc gcc4 gcc10 gcc16 zlib libelf linux
 for name; do
     start=$(date +%s)
     if sh "$0" one $name > $work/$name.log 2>&1; then

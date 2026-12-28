@@ -1,9 +1,9 @@
 ! From the seed to GCC 4.0.4 as a Linux program that builds itself. Run it in FortOS: run steps < disk:
 share bin/ new/ lib/ library/ musl/
 
-! 1: the chain of FortOS, ffc, and with them the first compiler, assembler, linker and C library
+! 1: the chain of FortOS, C3 of cseed, and with them the first compiler, assembler, linker and C library
 do fortos steps/chain
-do ffc steps
+do cseed steps
 do gcc-4.0.4
 do binutils-2.17
 do musl
@@ -15,7 +15,7 @@ do binutils-2.17
 do gcc-4.0.4
 move new/ bin/
 
-! 3: once more by the Linux programs, with the same bytes. An error of ffc in the translation of GCC would show here
+! 3: once more by the Linux programs, with the same bytes. An error of C3 in the translation of GCC would show here
 linux musl/arch/x86_64 musl/arch/generic musl/generated musl/include
 do binutils-2.17
 do gcc-4.0.4

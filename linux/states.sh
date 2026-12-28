@@ -7,7 +7,7 @@
 #   states.sh hashes STATES NAME       the hashes to expect
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
-names="make m4 bash binutils flex bison gmp mpfr mpc gcc4 gcc10 gcc15 zlib libelf linux"
+names="make m4 bash binutils flex bison gmp mpfr mpc gcc4 gcc10 gcc16 zlib libelf linux"
 hashes='find usr/bin usr/lib usr/lib64 usr/libexec linux -type f 2>/dev/null | LC_ALL=C sort | xargs sha256sum'
 case $1 in
 make)
@@ -27,7 +27,7 @@ archive)
     trap 'rm -r "$work"' EXIT
     cp -a --reflink=auto "$states/$before" "$work/root"
     cd "$work/root"
-    case $step in gcc4) source=gcc-4 ;; gcc10) source=gcc-10 ;; gcc15) source=gcc-15 ;; libelf) source=elfutils ;; *) source=$step ;; esac
+    case $step in gcc4) source=gcc-4 ;; gcc10) source=gcc-10 ;; gcc16) source=gcc-16 ;; libelf) source=elfutils ;; *) source=$step ;; esac
     mkdir kept && mv sources/$source* kept && rm -r sources && mv kept sources
     rm -rf work dev proc && mkdir work
     cp "$here/build.sh" .
