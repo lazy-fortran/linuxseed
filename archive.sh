@@ -5,7 +5,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 output=$1 sources=$(cd "$2" && pwd) list=${3:-$here/steps}
-FORTOS=${FORTOS:-$here/../fortos} FFC=${FFC:-$here/../lazy-fortran/ffc} FORTRT=${FORTRT:-$here/../lazy-fortran/fortrt} FORTFRONT=${FORTFRONT:-$here/../lazy-fortran/fortfront}
+FORTOS=${FORTOS:-$here/../fortos} FFC=${FFC:-$here/../ffc} FORTRT=${FORTRT:-$here/../fortrt} FORTFRONT=${FORTFRONT:-$here/../fortfront}
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
 add() {                                  # FOLDER FROM NAMES...
