@@ -32,7 +32,7 @@ place of `sed`, which differs between both.
 
 [go/build.sh](go/build.sh) builds Go 1.27.5 through [goseed](https://github.com/lazy-fortran/goseed): from the seed to its Go compiler G3, then Go 1.5.4, the first version written in Go, and from there
 1.17.13, 1.20.14, 1.22.12, 1.24.13, 1.26.12 and 1.27.5, each with the one before, and 1.27.5 once more with itself. It calls no C compiler. It needs `/dev/null`, `/dev/zero` and `/dev/urandom`, and the
-archives in [go/sources.sha256](go/sources.sha256) in `/sources`.
+archives in [go/sources.sha256](go/sources.sha256) in `/sources`. In FortOS this takes 16 minutes on eight cores, and all ten programs of Go 1.27.5 have the bytes of the official distribution.
 
 [go/modules.sh](go/modules.sh) makes the Go tools for the page as WebAssembly modules, with the changes in [go/modules.patch](go/modules.patch): the command `go` starts programs by the
 calls of FortOS, since WASI has none. The library is then compiled by them in the Linux layer: `go build std`. Both together, with `go` and `gofmt` in
