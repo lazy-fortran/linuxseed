@@ -21,7 +21,12 @@ start() {
     tar --format=ustar -chf "$t/in" -C "$t" arguments -C "$PWD" $4
     bin/starter "$2" < "$t/in" > "$t/result" || fail "$3"
     if [ "$1" != - ]; then tar -xOf "$t/result" -- - > "$1"; fi
-    tar -xf "$t/result" --keep-directory-symlink --exclude=-
+    # Beside, then moved one by one, because newer versions of tar do not write into a folder that is a link
+    mkdir "$t/new"
+    tar -xf "$t/result" -C "$t/new" --exclude=-
+    tar -tf "$t/result" | while read -r name; do
+        case $name in -|*/) ;; *) mv "$t/new/$name" "$name" || fail "$3" ;; esac
+    done || exit 1
     rm -r "$t"
 }
 
