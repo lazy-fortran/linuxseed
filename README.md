@@ -41,9 +41,23 @@ calls of FortOS, since WASI has none. The library is then compiled by them in th
 |---|---|---|
 | `gcc-4.0.4`, `binutils-2.17` | lists of steps, configuration, files that the original programs generate | GPL 2 or later |
 | `busybox-1.36.1` | the same | GPL 2 only, as BusyBox |
-| `musl-1.2.5` | the same | MIT, as musl |
+| `musl-1.2.5` | the same | MIT, as musl, see [COPYRIGHT](musl-1.2.5/COPYRIGHT) |
+| `go/modules.patch` | changes to Go | BSD with 3 clauses, as Go, see [go/LICENSE](go/LICENSE) |
 | everything else | lists and scripts | GPL 2 or later, see [LICENSE](LICENSE) |
 
 The sources of these programs are not part of this repository. Whoever passes on a program built with it also has to offer its source and these lists.
 `commits` names the states of our own repositories that the archive takes.
 The image of FortOS that runs the lists has to come from the same commit, because its kernel and the Linux layer in the archive share the layout of the registers.
+
+GNU, GCC, Linux, BusyBox, Go and other names belong to their owners. This repository is independent of them and not endorsed by them. The order of the versions of GCC follows
+[live-bootstrap](https://github.com/fosslinux/live-bootstrap), see [origin and prior art](https://github.com/lazy-fortran/fortseed/blob/main/docs/origin.md).
+
+## No warranty, no liability
+
+This applies in addition to the terms of the licence:
+
+- Everything here is provided free of charge and as it is, without warranty of any kind, whether express or implied. That includes fitness for a purpose, freedom from errors, security and the rights of others.
+- As far as the law permits, the authors and contributors are not liable for any damage, direct or indirect, that arises from this software, from its use, from programs made with it, or from the fact that it
+  cannot be used. That includes lost data, lost profit, interrupted work, damaged devices and gaps in security.
+- Nobody is obliged to give support, corrections or updates.
+- You use it at your own risk and check yourself whether it suits your purpose. It is not made for uses where an error could endanger people, property or the environment.
