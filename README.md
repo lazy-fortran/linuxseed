@@ -1,7 +1,9 @@
-# FortOS GNU
+# linuxseed
 
-Build lists for GNU programs, BusyBox, musl and Linux on [FortOS](https://github.com/lazy-fortran/fortos), starting from the seed. They are kept apart from FortOS,
-which is under the MIT license and contains no code of these programs.
+A complete Linux that grows from the seed: GCC 15.3, binutils, musl, BusyBox and Linux 6.12, and Go through its C sources. This repository holds the build lists. The first C compiler comes from
+[ffc](https://github.com/lazy-fortran/ffc) or [cseed](https://github.com/lazy-fortran/cseed), and [FortOS](https://github.com/lazy-fortran/fortos) runs the lists until Linux runs itself.
+
+The lists are kept apart from these projects, which are under the MIT licence and contain no code of the programs that are built here.
 
 ```sh
 sh archive.sh OUTPUT SOURCES    # one archive with lists and sources, for a disk of the virtual machine
@@ -37,7 +39,7 @@ calls of FortOS, since WASI has none. The library is then compiled by them in th
 { cat go/order; (cd FOLDER && find usr root -type f | sort); } | awk '!seen[$0]++' | sh ../fortos/tools/package.sh FOLDER STORE go gofmt
 ```
 
-| Folder | Content | License |
+| Folder | Content | Licence |
 |---|---|---|
 | `gcc-4.0.4`, `binutils-2.17` | lists of steps, configuration, files that the original programs generate | GPL 2 or later |
 | `busybox-1.36.1` | the same | GPL 2 only, as BusyBox |
