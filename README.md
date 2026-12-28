@@ -57,6 +57,13 @@ The image of FortOS that runs the lists has to come from the same commit, becaus
 GNU, GCC, Linux, BusyBox, Go and other names belong to their owners. This repository is independent of them and not endorsed by them. The order of the versions of GCC follows
 [live-bootstrap](https://github.com/fosslinux/live-bootstrap), see [origin and prior art](https://github.com/lazy-fortran/fortseed/blob/main/docs/origin.md).
 
+## Plan
+
+1. GCC 16.2 in the place of 15.3, on the branch `gcc-16.2`. [cseed](https://github.com/lazy-fortran/cseed) already builds it with `linux/build.sh`, and Linux 6.12 built by it starts in a virtual machine. A complete run inside FortOS is missing. It has to give the hashes of
+   a build on Linux, which then become the new `linux/hashes`.
+2. Go through [goseed](https://github.com/lazy-fortran/goseed). When FortOS builds it that way, `go/build.sh` with the C sources of Go 1.4 is removed.
+3. C3 of cseed as the usual first C compiler in the place of ffc.
+
 ## No warranty, no liability
 
 This applies in addition to the terms of the licence:
