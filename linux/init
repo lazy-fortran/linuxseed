@@ -42,4 +42,6 @@ if [ -t 0 ]; then                                 # started with attach: compare
     cd /root
     exec env PS1='\w # ' sh
 fi
-/build.sh "$@" && find /usr/bin /usr/lib /usr/lib64 /usr/libexec /linux -type f | sort | xargs sha256sum && pack >&3
+/build.sh "$@" || exit
+[ -e /linux ] || exit 0                           # called for the compilers only, as cseed does
+find /usr/bin /usr/lib /usr/lib64 /usr/libexec /linux -type f | sort | xargs sha256sum && pack >&3

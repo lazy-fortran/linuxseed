@@ -56,7 +56,7 @@ compiler() {                                 # NAME OPTIONS...: C and C++, witho
     name=$1
     shift
     set -f                                   # languages and libraries that are not built
-    unpack $name gcc/ada/* gcc/brig/* gcc/cobol/* gcc/d/*/* gcc/fortran/* gcc/go/* gcc/java/* gcc/jit/* gcc/m2/* gcc/objc/* gcc/objcp/* gcc/rust/[!b]*/* \
+    unpack $name gcc/ada/* gcc/brig/* gcc/cobol/* gcc/d/*/* gcc/fortran/* gcc/go/* gcc/java/* gcc/jit/*/* gcc/m2/* gcc/objc/* gcc/objcp/* gcc/rust/[!b]*/* \
         boehm-gc/* gnattools/* gotools/* libada/* libffi/* libgcobol/* libgfortran/* libgm2/* libgo/* libgomp/* libgrust/* libhsail-rt/* libitm/* \
         libjava/* libobjc/* liboffloadmic/* libphobos/* libsanitizer/* libvtv/*
     if [ $name = gcc-4.7.4 ]; then           # it knows no musl and expects the tables of glibc in ctype.h
@@ -73,6 +73,7 @@ compiler() {                                 # NAME OPTIONS...: C and C++, witho
 build_gcc4() { compiler gcc-4.7.4 --disable-threads --disable-libmudflap --disable-decimal-float; }
 build_gcc10() { compiler gcc-10.5.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
 build_gcc15() { compiler gcc-15.3.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
+build_gcc16() { compiler gcc-16.2.0 --build=x86_64-linux-musl --disable-libsanitizer --disable-libvtv --disable-libatomic; }
 
 build_flex() { package flex-2.6.4 --disable-shared; }
 build_bison() { package bison-3.8.2; }
