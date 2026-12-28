@@ -19,6 +19,9 @@ run linux < root > computer     GCC 10.5, GCC 15.3 and Linux 6.12, by linux/buil
 attach guest < computer         this Linux with BusyBox, as a guest in FortOS
 ```
 
+[steps.sh](steps.sh) runs the lists up to GCC 4.0.4 under Linux too, without FortOS. `make gcc` in [cseed](https://github.com/lazy-fortran/cseed) calls it, with its C compiler C3 in the place of ffc.
+That takes six minutes, and `cc1` has the same bytes as in FortOS.
+
 On a USB stick with a menu, `sh ready.sh OUTPUT ROOT` writes the archive of the finished system, and the archive above builds everything on the PC itself. It then compares
 all 463 programs and libraries with [linux/hashes](linux/hashes), the hashes of the build on another computer. With 4 processors and 7 GB of memory this takes 30 minutes in a
 virtual machine, and all are equal.
