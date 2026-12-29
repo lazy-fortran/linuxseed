@@ -23,8 +23,8 @@ attach guest < computer         this Linux with BusyBox, as a guest in FortOS
 That takes six minutes, and `cc1` has the same bytes as in FortOS.
 
 On a USB stick with a menu, `sh ready.sh OUTPUT ROOT` writes the archive of the finished system, and the archive above builds everything on the PC itself. It then compares
-all 460 programs and libraries with [linux/hashes](linux/hashes), the hashes of the same steps on Linux. A run in FortOS in a virtual machine with 6 processors and 16 GB of memory gave the same for all of
-them, among them the kernel, in 52 minutes from the seed.
+all 460 programs and libraries with [linux/hashes](linux/hashes), the hashes of the same steps on Linux. A run in FortOS 0.1.0 in a virtual machine with 8 processors and 16 GB of memory gave the same for all of
+them, among them the kernel, in 25 minutes from the seed.
 
 [linux/rounds.sh](linux/rounds.sh) compares the GCC from the seed with one that started from Alpine Linux. With GCC 15.3, after two rounds 195 of 199 files are the same byte for byte, among them
 `cc1`, `cc1plus`, `as`, `ld`, `libc.a` and `libstdc++.a`. Of the other four, three are leftovers of the origins (`libfl.a`, `liby.a`, `libiberty.a`), and `fixincl` contains the
