@@ -1,7 +1,7 @@
 # linuxseed
 
 A complete Linux that grows from the seed: GCC 16.2, binutils, musl, BusyBox and Linux 6.12, and Go without C. This repository holds the build lists. The first C compiler is C3 of
-[cseed](https://github.com/lazy-fortran/cseed), and [FortOS](https://github.com/lazy-fortran/fortos) runs the lists until Linux runs itself.
+[cseed](https://github.com/lazy-fortran/cseed), and FortOS runs the lists until Linux runs itself.
 
 The lists are kept apart from these projects, which are under the MIT licence and contain no code of the programs that are built here.
 
